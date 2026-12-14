@@ -8,6 +8,7 @@ import type {
 } from './types'
 import { computed, reactive, ref } from 'vue'
 import { NOT_FOUND_PAGE } from '@/router/config'
+import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { HOME_PAGE } from '@/utils'
 
@@ -53,6 +54,8 @@ const nativeTabbarPathList = nativeTabbarList.map((item) => normalizeTabbarPath(
 
 /** Pinia setup store 已解包用户信息，直接读取单角色或多角色字段。 */
 const userRoles = computed<UserRole[]>(() => {
+  // 本地持久化的历史角色不能单独授予入口权限。
+  if (!useTokenStore().hasLogin) return []
   const userStore = useUserStore()
   const userInfo = userStore.userInfo
   if (Array.isArray(userInfo?.roles) && userInfo.roles.length > 0) {

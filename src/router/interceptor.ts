@@ -97,6 +97,8 @@ export const navigateToInterceptor = {
     }
 
     // 页面仍存在于编译产物中，隐藏入口之外还需拦截分享、冷启动和主动导航。
+    const tokenStore = useTokenStore()
+    tokenStore.updateNowTime()
     const tabbarRedirectPath = getTabbarRedirectPath(path)
     if (tabbarRedirectPath) {
       if (isPageTabbar(tabbarRedirectPath)) {
@@ -115,7 +117,6 @@ export const navigateToInterceptor = {
       return true // 明确表示允许路由继续执行
     }
 
-    const tokenStore = useTokenStore()
     FG_LOG_ENABLE && console.log('tokenStore.hasLogin:', tokenStore.hasLogin)
 
     // 不管黑白名单，登录了就直接去吧（但是当前不能是登录页）
@@ -123,7 +124,6 @@ export const navigateToInterceptor = {
       if (path !== LOGIN_PAGE) {
         return true // 明确表示允许路由继续执行
       } else {
-        console.log('已经登录，但是还在登录页', myQuery.redirect)
         const url = myQuery.redirect || HOME_PAGE
         if (isPageTabbar(url)) {
           uni.switchTab({ url })

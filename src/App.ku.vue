@@ -1,21 +1,31 @@
 <script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import FgTabbar from '@/tabbar/index.vue'
-import { isPageTabbar } from './tabbar/store'
+import { getTabbarRedirectPath, isPageTabbar, tabbarStore } from './tabbar/store'
 import { currRoute } from './utils'
+import { useTokenStore } from './store/token'
 
 const isCurrentPageTabbar = ref(true)
-onShow(() => {
+/** 原生切页可能绕开 uni 拦截器，按当前页面重新校验角色并同步高亮。 */
+function syncVisiblePage() {
   const { path } = currRoute()
-  // “蜡笔小开心”提到本地是 '/pages/index/index'，线上是 '/' 导致线上 tabbar 不见了
-  // 所以这里需要判断一下，如果是 '/' 就当做首页，也要显示 tabbar
-  if (path === '/') {
-    isCurrentPageTabbar.value = true
-  } else {
-    isCurrentPageTabbar.value = isPageTabbar(path)
+  if (!path) return
+  useTokenStore().updateNowTime()
+  const redirect = getTabbarRedirectPath(path)
+  if (redirect) {
+    isCurrentPageTabbar.value = false
+    if (isPageTabbar(redirect)) uni.switchTab({ url: redirect })
+    else uni.redirectTo({ url: redirect })
+    return
   }
-})
+  isCurrentPageTabbar.value = isPageTabbar(path)
+  if (isCurrentPageTabbar.value) tabbarStore.setAutoCurIdx(path)
+}
+
+// 微信端首次显示可能早于根组件挂载。
+onMounted(syncVisiblePage)
+onShow(syncVisiblePage)
 
 const helloKuRoot = ref('Hello AppKuVue')
 

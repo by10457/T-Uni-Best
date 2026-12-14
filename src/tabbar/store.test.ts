@@ -15,6 +15,7 @@ vi.mock('./config', () => ({
   },
   nativeTabbarList: [{ pagePath: 'pages/index/index' }, { pagePath: 'pages/me/index' }],
 }))
+vi.mock('@/store/token', () => ({ useTokenStore: () => ({ hasLogin: true }) }))
 vi.mock('@/api/login', () => ({ getUserInfo: vi.fn() }))
 
 /** 普通用户可见首页和我的，管理员额外可见关于。 */

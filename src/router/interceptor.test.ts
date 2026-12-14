@@ -3,8 +3,15 @@ import { navigateToInterceptor } from './interceptor'
 
 /** 分别模拟角色检查和登录状态，验证角色检查不能被小程序登录策略绕过。 */
 const mocks = vi.hoisted(() => ({ redirect: vi.fn(), sync: vi.fn() }))
+// 安装后只有最小页面配置，角色守卫测试应独立于上一次构建的平台和页面列表。
+vi.mock('@/pages.json', () => ({
+  pages: [{ path: 'pages/index/index', type: 'home' }, { path: 'pages/about/about' }],
+  subPackages: [],
+}))
 vi.mock('@uni-helper/uni-env', () => ({ isMp: true, isMpWeixin: false }))
-vi.mock('@/store/token', () => ({ useTokenStore: () => ({ hasLogin: true }) }))
+vi.mock('@/store/token', () => ({
+  useTokenStore: () => ({ hasLogin: true, updateNowTime: vi.fn() }),
+}))
 vi.mock('@/tabbar/store', () => ({
   getTabbarRedirectPath: mocks.redirect,
   isPageTabbar: (path: string) => path === '/pages/index/index',
