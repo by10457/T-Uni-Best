@@ -301,3 +301,13 @@ pnpm build:app
 本项目遵循 [MIT License](https://opensource.org/license/mit/)。
 
 本项目基于 `unibest` 二次开发，原项目版权归原作者及贡献者所有；二次开发部分由本项目维护者继续维护并开源。
+
+## WSL 同步微信开发版到 Windows
+
+在 WSL 安装有 rsync 且能使用 wslpath 的环境中运行 `pnpm dev:mp:win`。将终端输出的 Windows 目录导入微信开发者工具。第一次编译和每次增量编译完成后，同步程序会按文件内容更新开发版，按 Ctrl+C 停止。
+
+默认输出到 `D:\UniApp\仓库名-路径哈希\dev-mp-weixin`。如需更换根目录，在未纳入版本管理的 `env/.env.local` 中设置 `MP_WINDOWS_ROOT=/mnt/d/你的目录`，重启命令即可。不同仓库路径使用独立目录。
+
+**这个目录专门存放可重建产物。** 同步会移除源目录中已不存在的文件，保留微信工具的 `project.private.config.json`。请在 WSL 源码目录编辑。原有的 `pnpm dev:mp` 和 `pnpm build:mp` 不启用同步。发行构建不会自动请求首页健康检查接口。
+
+认证、资料重试及退出行为见 [客户端认证与请求恢复](doc/http-auth-flow.md)。

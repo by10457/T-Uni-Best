@@ -30,6 +30,7 @@ import openDevTools from './scripts/open-dev-tools'
 import vitePluginEruda from './scripts/vite-plugin-eruda'
 import { createCopyNativeResourcesPlugin } from './vite-plugins/copy-native-resources'
 import syncManifestPlugin from './vite-plugins/sync-manifest-plugins'
+import syncWeixinPlugin from './vite-plugins/sync-weixin.mjs'
 import { WotResolver } from './wot-ui-resolver'
 
 // https://vitejs.dev/config/
@@ -153,6 +154,10 @@ export default defineConfig(({ command, mode }) => {
         },
       ),
       syncManifestPlugin(),
+      UNI_PLATFORM === 'mp-weixin' &&
+        mode === 'development' &&
+        process.env.MP_SYNC_WINDOWS === '1' &&
+        syncWeixinPlugin(localEnv.MP_WINDOWS_ROOT || '/mnt/d/UniApp'),
       vitePluginEruda({
         open: UNI_PLATFORM === 'h5' && mode === 'development',
       }),

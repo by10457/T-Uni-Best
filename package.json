@@ -51,6 +51,7 @@
     "dev:h5:prod": "uni --mode production",
     "dev:h5:ssr": "uni --ssr",
     "dev:mp": "uni -p mp-weixin",
+    "dev:mp:win": "MP_SYNC_WINDOWS=1 SKIP_OPEN_DEVTOOLS=true pnpm dev:mp",
     "dev:mp:test": "uni -p mp-weixin --mode test",
     "dev:mp:prod": "uni -p mp-weixin --mode production",
     "dev:mp-alipay": "uni -p mp-alipay",
