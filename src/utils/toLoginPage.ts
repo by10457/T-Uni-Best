@@ -1,3 +1,4 @@
+import { LOGIN_PAGE } from '@/router/config'
 import { getLastPage } from '@/utils'
 import { debounce } from '@/utils/debounce'
 
@@ -14,9 +15,6 @@ interface ToLoginPageOptions {
   queryString?: string
 }
 
-// TODO: 自己增加登录页
-const LOGIN_PAGE = '/pages/login/index'
-
 /**
  * 跳转到登录页, 带防抖处理
  *
@@ -29,7 +27,7 @@ export const toLoginPage = debounce((options: ToLoginPageOptions = {}) => {
 
   // 获取当前页面路径
   const currentPage = getLastPage()
-  const currentPath = `/${currentPage.route}`
+  const currentPath = `/${currentPage?.route}`
   // 如果已经在登录页，则不跳转
   if (currentPath === LOGIN_PAGE) {
     return

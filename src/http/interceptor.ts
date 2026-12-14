@@ -5,6 +5,7 @@ import { stringifyQuery } from './tools/queryString'
 
 // 请求基准地址
 const baseUrl = getEnvBaseUrl()
+const apiRoot = baseUrl?.replace(/\/+$/, '')
 
 // 拦截器配置
 const httpInterceptor = {
@@ -24,8 +25,11 @@ const httpInterceptor = {
         options.url += `?${queryStr}`
       }
     }
-    // 非 http 开头需拼接地址
-    if (!options.url.startsWith('http')) {
+    // 第三方上传也经过全局拦截器，绝对地址必须匹配业务接口的完整路径边界。
+    const relative = !/^(?:[a-z][\w+.-]*:|[\\/]{2})/i.test(options.url.trim())
+    const businessRequest =
+      relative || (!!apiRoot && (options.url === apiRoot || options.url.startsWith(`${apiRoot}/`)))
+    if (relative) {
       // #ifdef H5
       if (JSON.parse(import.meta.env.VITE_APP_PROXY_ENABLE)) {
         // 自动拼接代理前缀
@@ -41,19 +45,18 @@ const httpInterceptor = {
       // TIPS: 如果需要对接多个后端服务，也可以在这里处理，拼接成所需要的地址
     }
     // 1. 请求超时
-    options.timeout = 60000 // 60s
+    options.timeout ??= 60000 // 60s
     // 2. （可选）添加小程序端请求头标识
     options.header = {
       ...options.header,
     }
-    // 3. 添加 token 请求头标识
-    const tokenStore = useTokenStore()
-    const token = tokenStore.updateNowTime().validToken
-
     if (options.skipAccessToken) {
-      delete options.header.Authorization
-    } else if (token) {
-      options.header.Authorization = `Bearer ${token}`
+      for (const key of Object.keys(options.header)) {
+        if (key.toLowerCase() === 'authorization') delete options.header[key]
+      }
+    } else if (businessRequest) {
+      const token = useTokenStore().updateNowTime().validToken
+      if (token) options.header.Authorization = `Bearer ${token}`
     }
     return options
   },

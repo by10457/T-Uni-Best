@@ -28,7 +28,9 @@ export type UserRole = string
 export interface IUserInfoRes {
   userId: string
   uniqueId: string
-  username: string
+  username?: string
+  /** 后端首次注册标记。 */
+  isNewUser?: boolean
   nickname: string
   avatarUrl?: string
   gender: number

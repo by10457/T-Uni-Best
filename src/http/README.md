@@ -20,7 +20,7 @@ interface IUserInfoRes {
 }
 
 export function getUserInfo() {
-  return httpGet<IUserInfoRes>('/user/info')
+  return httpGet<IUserInfoRes>('/user/getUserInfo')
 }
 
 export function updateUserInfo(data: Partial<IUserInfoRes>) {
@@ -54,14 +54,16 @@ httpPost('/auth/login', data, undefined, undefined, {
 })
 ```
 
-`ignoreAuth` 只跳过请求前认证检查；`skipAccessToken` 保证登录和刷新请求不会携带旧的 `Authorization`。
+`ignoreAuth` 跳过请求前认证和响应后的自动恢复。`skipAccessToken` 保证登录和刷新请求不会携带旧的 `Authorization`。
+
+全局拦截器只为相对路径和当前业务 API 根路径下的绝对地址自动添加访问令牌。第三方上传地址使用自身的授权信息。
 
 如果调用方需要自行展示错误，可关闭 HTTP 层的默认提示：
 
 ```ts
-httpGet<IUserInfoRes>('/user/info', undefined, undefined, {
+httpGet<IUserInfoRes>('/user/getUserInfo', undefined, undefined, {
   hideErrorToast: true,
 })
 ```
 
-`_retryCount` 是 401 容灾流程的内部字段，业务代码不得手动设置。
+业务请求遇到鉴权失败最多重试一次，调用方无需维护重试计数。
