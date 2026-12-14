@@ -4,6 +4,7 @@ import type {
   CustomTabBarItemBadge,
   CustomTabBarRuntimeItem,
   NativeTabBarItem,
+  TabbarPageUrl,
 } from './types'
 import { computed, reactive, ref } from 'vue'
 import { NOT_FOUND_PAGE } from '@/router/config'
@@ -20,8 +21,8 @@ import {
 /** 将配置路径转换成 uni-app 导航所需的绝对路径。 */
 function normalizeTabbarPath(
   path: CustomTabBarItem['pagePath'] | NativeTabBarItem['pagePath'],
-): _LocationUrl {
-  return (path.startsWith('/') ? path : `/${path}`) as _LocationUrl
+): TabbarPageUrl {
+  return (path.startsWith('/') ? path : `/${path}`) as TabbarPageUrl
 }
 
 /** 去掉查询参数和锚点，统一路由路径。 */
@@ -89,7 +90,7 @@ export function isPageTabbar(path: string) {
   }
   const _path = resolveTabbarPath(path)
   if (selectedTabbarStrategy === TABBAR_STRATEGY_MAP.NATIVE_TABBAR) {
-    return nativeTabbarPathList.includes(_path as _LocationUrl)
+    return nativeTabbarPathList.includes(_path as TabbarPageUrl)
   }
   return baseTabbarList.some((item) => item.pagePath === _path)
 }

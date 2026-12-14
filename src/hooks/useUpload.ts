@@ -20,7 +20,6 @@ export default function useUpload<T extends TfileType>(options: TOptions<T> = {}
   const {
     formData = {},
     maxSize = 5 * 1024 * 1024,
-    accept = ['*'],
     fileType = 'image',
     success,
     error: onError,
@@ -39,17 +38,6 @@ export default function useUpload<T extends TfileType>(options: TOptions<T> = {}
       return
     }
 
-    // const fileExtension = file?.tempFiles?.name?.split('.').pop()?.toLowerCase()
-    // const isTypeValid = accept.some((type) => type === '*' || type.toLowerCase() === fileExtension)
-
-    // if (!isTypeValid) {
-    //   uni.showToast({
-    //     title: `仅支持 ${accept.join(', ')} 格式的文件`,
-    //     icon: 'none',
-    //   })
-    //   return
-    // }
-
     loading.value = true
     uploadFile({
       tempFilePath,
@@ -62,9 +50,9 @@ export default function useUpload<T extends TfileType>(options: TOptions<T> = {}
           const jsonData = JSON.parse(res)
           // 检查是否包含data字段
           parsedData = jsonData.data || jsonData
-        } catch (e) {
-          // 如果解析失败，使用原始数据
-          console.log('Response is not JSON, using raw data:', res)
+        } catch {
+          // 非 JSON 响应按原样返回，不把上传结果写入日志。
+          parsedData = res
         }
         data.value = parsedData
         // console.log('上传成功', res)

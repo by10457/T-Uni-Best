@@ -11,6 +11,9 @@ export default uniHelper({
     // 忽略原生插件目录
     '**/nativeplugins/',
     'dist',
+    '.agents/skills/**',
+    'src/types/uni-layouts.d.ts',
+    'src/types/components.d.ts',
     // unplugin-auto-import 生成的类型文件，每次提交都改变，所以加入这里吧，与 .gitignore 配合使用
     'auto-import.d.ts',
     // vite-plugin-uni-pages 生成的类型文件，每次切换分支都一堆不同的，所以直接 .gitignore

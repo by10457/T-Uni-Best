@@ -218,8 +218,9 @@ function getQiniuToken(callback: () => void) {
   })
 }
 
+/** 根据存储区域选择上传地址，未知区域返回 null。 */
 function uploadURLFromRegionCode(code: RegionCode): string | null {
-  let uploadURL = null
+  let uploadURL: string | null = null
   switch (code) {
     case 'ECN':
       uploadURL = 'https://up.qiniup.com'

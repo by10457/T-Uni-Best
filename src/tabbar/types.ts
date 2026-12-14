@@ -2,11 +2,14 @@ import type { TabBar } from '@uni-helper/vite-plugin-uni-pages'
 import type { UserRole } from '@/api/types/login'
 import type { RemoveLeadingSlashFromUnion } from '@/typings'
 
+/** reLaunch 覆盖普通页和 TabBar 页，首次构建前使用框架类型，构建后使用生成的路由联合类型。 */
+export type TabbarPageUrl = Extract<Parameters<Uni['reLaunch']>[0]['url'], string>
+
 /**
  * 原生 tabbar 的单个选项配置
  */
 export type NativeTabBarItem = NonNullable<TabBar['list']>[number] & {
-  pagePath: RemoveLeadingSlashFromUnion<_LocationUrl>
+  pagePath: RemoveLeadingSlashFromUnion<TabbarPageUrl>
 }
 
 /** badge 显示一个数字或 小红点（样式可以直接在 tabbar/index.vue 里面修改） */
@@ -15,7 +18,7 @@ export type CustomTabBarItemBadge = number | 'dot'
 /** 自定义 tabbar 的单个选项配置 */
 export interface CustomTabBarItem {
   text: string
-  pagePath: RemoveLeadingSlashFromUnion<_LocationUrl>
+  pagePath: RemoveLeadingSlashFromUnion<TabbarPageUrl>
   /** 图标类型，不建议用 image 模式，因为需要配置 2 张图，更麻烦 */
   iconType: 'uiLib' | 'unocss' | 'iconfont' | 'image'
   /**
@@ -38,5 +41,5 @@ export interface CustomTabBarItem {
 
 /** 运行时使用的 tabbar 配置，pagePath 统一为 '/' 开头 */
 export type CustomTabBarRuntimeItem = Omit<CustomTabBarItem, 'pagePath'> & {
-  pagePath: _LocationUrl
+  pagePath: TabbarPageUrl
 }

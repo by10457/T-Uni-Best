@@ -1,8 +1,8 @@
 import type { PageMetaDatum, SubPackages } from '@uni-helper/vite-plugin-uni-pages'
-/** 如果是运行抖音小程序，就不引入 @uni-helper/uni-env，否则运行报错（找不到process) */
-import { isMpWeixin } from '@uni-helper/uni-env'
 
-import { pages, subPackages } from '@/pages.json'
+import * as pageConfig from '@/pages.json'
+
+const pages = pageConfig.pages
 
 export type PageInstance = Page.PageInstance<AnyObject, object> & {
   $page: Page.PageInstance<AnyObject, object> & { fullPath: string }
@@ -87,8 +87,9 @@ export function getAllPages(key?: string) {
 
   // 这里处理分包
   const subPages: PageMetaDatum[] = []
-  ;(subPackages as SubPackages).forEach((subPageObj) => {
-    // console.log(subPageObj)
+  // 仅保留主包时，生成的 pages.json 可能省略 subPackages。
+  const packageList = (pageConfig as { subPackages?: SubPackages }).subPackages ?? []
+  packageList.forEach((subPageObj) => {
     const { root } = subPageObj
     subPageObj.pages
       .filter((page) => !key || page[key])
@@ -122,8 +123,9 @@ export function getEnvBaseUrl() {
   // 默认请求地址。微信小程序如果没有配置专用地址，也会回退到这个地址。
   let baseUrl = import.meta.env.VITE_SERVER_BASEURL
 
-  // 微信小程序端环境区分
-  if (isMpWeixin) {
+  // #ifdef MP-WEIXIN
+  // 仅微信小程序可读取帐号的发布环境。
+  if (typeof uni.getAccountInfoSync === 'function') {
     const {
       miniProgram: { envVersion },
     } = uni.getAccountInfoSync()
@@ -135,6 +137,7 @@ export function getEnvBaseUrl() {
 
     baseUrl = weixinBaseUrlMap[envVersion] || baseUrl
   }
+  // #endif
 
   return baseUrl
 }

@@ -1,3 +1,6 @@
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+
 /**
  * 文件上传钩子函数使用示例
  * @example

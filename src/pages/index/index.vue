@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { onLoad } from '@dcloudio/uni-app'
+import { ref } from 'vue'
 import { healthCheck } from '@/api/health'
 
 defineOptions({
