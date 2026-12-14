@@ -25,6 +25,7 @@ description: T-Uni-Best 项目 skills 总览与组合加载路由。进入仓库
 | `uni-app` | UniApp 生命周期、内置组件/API、条件编译、pages/manifest 和平台兼容性 |
 | `uni-plugin-integration` | 安装、升级、评估或接入第三方 UniApp 插件 |
 | `unicloud` | 明确采用 uniCloud 数据库、云函数、云存储或权限规则 |
+| `wechatide-skill` | 微信开发者工具导入、编译预览、模拟器调试或自动化。WSL 构建后使用 Windows 工具打开 dist/dev/mp-weixin 或 dist/build/mp-weixin，沿用现有 Java 后端。 |
 | `wechat-miniapp-ad` | 微信小程序原生 Banner、激励视频、插屏等广告接入 |
 | `ucharts` | uCharts / qiun-data-charts 安装、配置、开发或跨端排查 |
 
